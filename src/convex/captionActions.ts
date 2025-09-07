@@ -35,21 +35,46 @@ export const generateCaption = internalAction({
 
     const hf = new HfInference(token);
 
-    // Switch to a widely available image captioning model
-    const model = "nlpconnect/vit-gpt2-image-captioning";
-
     const resp = await fetch(fileUrl);
     if (!resp.ok) {
       throw new Error(`Failed to fetch image: ${resp.status}`);
     }
     const blob = await resp.blob();
 
-    const result = await hf.imageToText({
-      model,
-      data: blob as any,
-    });
+    // Try multiple models to ensure compatibility with HF Inference availability
+    const candidates: Array<string> = [
+      "nlpconnect/vit-gpt2-image-captioning",
+      "Salesforce/blip-image-captioning-base",
+      "Salesforce/blip-image-captioning-large",
+      "microsoft/git-large-coco",
+    ];
 
-    const caption = (Array.isArray(result) ? result[0]?.generated_text : (result as any)?.generated_text) ?? "A photo";
+    let caption: string | null = null;
+    for (const model of candidates) {
+      try {
+        const result = await hf.imageToText({
+          model,
+          data: blob as any,
+        });
+        const text =
+          (Array.isArray(result)
+            ? (result[0] as any)?.generated_text
+            : (result as any)?.generated_text) ?? null;
+        if (text && typeof text === "string" && text.trim().length > 0) {
+          caption = text;
+          break;
+        }
+      } catch {
+        // try next model
+      }
+    }
+
+    if (!caption) {
+      throw new Error(
+        "No available Inference provider for tried models. Please try again later or use a Hugging Face token with Inference API access to image captioning models.",
+      );
+    }
+
     await ctx.runMutation(internal.captions.saveCaption, {
       imageFileId: args.fileId,
       caption,

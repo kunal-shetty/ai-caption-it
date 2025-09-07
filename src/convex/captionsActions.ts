@@ -35,17 +35,42 @@ export const generateCaption = action({
     }
 
     const hf = new HfInference(token);
-    // Use a widely available image captioning model
-    const model = "nlpconnect/vit-gpt2-image-captioning";
-    const result = await hf.imageToText({
-      data: arrayBuffer,
-      model,
-    });
 
-    const captionRaw =
-      (Array.isArray(result)
-        ? (result[0] as any)?.generated_text
-        : (result as any)?.generated_text) ?? "A photo";
+    // Try multiple models in order to increase success rate across HF Inference tiers
+    const candidates: Array<string> = [
+      "nlpconnect/vit-gpt2-image-captioning",
+      "Salesforce/blip-image-captioning-base",
+      "Salesforce/blip-image-captioning-large",
+      "microsoft/git-large-coco",
+    ];
+
+    let captionRaw: string | null = null;
+    let lastErr: unknown = null;
+    for (const model of candidates) {
+      try {
+        const res = await hf.imageToText({
+          data: arrayBuffer,
+          model,
+        });
+        const text =
+          (Array.isArray(res)
+            ? (res[0] as any)?.generated_text
+            : (res as any)?.generated_text) ?? null;
+        if (text && typeof text === "string" && text.trim().length > 0) {
+          captionRaw = text;
+          break;
+        }
+      } catch (err) {
+        lastErr = err;
+        // continue to next model
+      }
+    }
+
+    if (!captionRaw) {
+      throw new Error(
+        "No available Inference provider for tried models. Please try again later or use a Hugging Face token with Inference API access to image captioning models.",
+      );
+    }
 
     const playful = captionRaw
       .replace(/^\w/, (c: string) => c.toUpperCase())

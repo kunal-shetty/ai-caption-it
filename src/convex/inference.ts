@@ -14,13 +14,41 @@ export const caption = action({
 
     try {
       const hf = new HfInference(token);
-      
-      const result = await hf.imageToText({
-        data: args.image,
-        model: "nlpconnect/vit-gpt2-image-captioning",
-      });
 
-      return result.generated_text;
+      const candidates: Array<string> = [
+        "nlpconnect/vit-gpt2-image-captioning",
+        "Salesforce/blip-image-captioning-base",
+        "Salesforce/blip-image-captioning-large",
+        "microsoft/git-large-coco",
+      ];
+
+      let out: string | null = null;
+      for (const model of candidates) {
+        try {
+          const result = await hf.imageToText({
+            data: args.image,
+            model,
+          });
+          const text =
+            (Array.isArray(result)
+              ? (result[0] as any)?.generated_text
+              : (result as any)?.generated_text) ?? null;
+          if (text && typeof text === "string" && text.trim().length > 0) {
+            out = text;
+            break;
+          }
+        } catch {
+          // continue
+        }
+      }
+
+      if (!out) {
+        throw new Error(
+          "No available Inference provider for tried models. Please try again later or use a Hugging Face token with Inference API access to image captioning models.",
+        );
+      }
+
+      return out;
     } catch (error) {
       console.error("Hugging Face API error:", error);
       throw new Error("Failed to generate caption. Please try again.");
