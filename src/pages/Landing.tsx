@@ -20,7 +20,7 @@ export default function Landing() {
 
   const generateUploadUrl = useAction(api.captionsActions.generateUploadUrl);
   const generateCaption = useAction(api.captionsActions.generateCaption);
-  const saved = useQuery(api.captions.listMyCaptions);
+  const saved = useQuery(api.captions.listMine);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -96,7 +96,7 @@ export default function Landing() {
 
   /* removed unused handleSave */
 
-  const save = useMutation(api.captions.saveCaptionManual);
+  const save = useMutation(api.captions.save);
 
   async function onSave() {
     if (!fileId || !caption) {
