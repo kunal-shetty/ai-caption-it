@@ -18,8 +18,8 @@ export default function Landing() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Add: computed flag for whether an image is present
-  const hasImage = !!(previewUrl || fileId);
+  // Derived flag: do we have an image selected or uploaded?
+  const hasImage = useMemo(() => Boolean(file || previewUrl || fileId), [file, previewUrl, fileId]);
 
   const generateUploadUrl = useAction(api.captionsActions.generateUploadUrl);
   const generateCaption = useAction(api.captionsActions.generateCaption);
