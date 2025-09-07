@@ -35,11 +35,9 @@ export const generateCaption = internalAction({
 
     const hf = new HfInference(token);
 
-    // Using BLIP image captioning model
-    const model = "Salesforce/blip-image-captioning-base";
+    // Switch to a widely available image captioning model
+    const model = "nlpconnect/vit-gpt2-image-captioning";
 
-    // imageToText accepts URL or Blob/ArrayBuffer; we pass the signed URL
-    // Fetch the image bytes from the signed URL and pass a Blob to HF
     const resp = await fetch(fileUrl);
     if (!resp.ok) {
       throw new Error(`Failed to fetch image: ${resp.status}`);
@@ -52,7 +50,6 @@ export const generateCaption = internalAction({
     });
 
     const caption = (Array.isArray(result) ? result[0]?.generated_text : (result as any)?.generated_text) ?? "A photo";
-    // Save the generated caption via internal mutation
     await ctx.runMutation(internal.captions.saveCaption, {
       imageFileId: args.fileId,
       caption,

@@ -35,7 +35,8 @@ export const generateCaption = action({
     }
 
     const hf = new HfInference(token);
-    const model = "Salesforce/blip-image-captioning-base";
+    // Use a widely available image captioning model
+    const model = "nlpconnect/vit-gpt2-image-captioning";
     const result = await hf.imageToText({
       data: arrayBuffer,
       model,

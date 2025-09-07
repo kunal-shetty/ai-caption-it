@@ -17,7 +17,7 @@ export const caption = action({
       
       const result = await hf.imageToText({
         data: args.image,
-        model: "Salesforce/blip-image-captioning-base",
+        model: "nlpconnect/vit-gpt2-image-captioning",
       });
 
       return result.generated_text;
