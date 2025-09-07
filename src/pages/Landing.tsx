@@ -26,6 +26,21 @@ export default function Landing() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Add: email-otp sign in helper that prompts for an email
+  async function handleSignInEmailOtp() {
+    const email = window.prompt("Enter your email to receive a one-time code:");
+    if (!email) {
+      toast("Please enter a valid email");
+      return;
+    }
+    try {
+      await signIn("email-otp", { email });
+      toast("If that email exists, a one-time code has been sent.");
+    } catch (e: any) {
+      toast(e?.message ?? "Failed to initiate sign-in");
+    }
+  }
+
   const hasImage = useMemo(() => !!file || !!previewUrl, [file, previewUrl]);
 
   async function onSelectFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -181,7 +196,7 @@ export default function Landing() {
                 </Button>
               </>
             ) : (
-              <Button size="sm" onClick={() => signIn("email-otp")}>
+              <Button size="sm" onClick={handleSignInEmailOtp}>
                 Sign in
               </Button>
             )}
