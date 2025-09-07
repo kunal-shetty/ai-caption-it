@@ -34,10 +34,14 @@ const schema = defineSchema(
 
     // add other tables here
 
-    // tableName: defineTable({
-    //   ...
-    //   // table fields
-    // }).index("by_field", ["field"])
+    // Captions table for saved captions linked to uploaded images
+    captions: defineTable({
+      userId: v.optional(v.id("users")),
+      imageFileId: v.id("_storage"),
+      caption: v.string(),
+    })
+      .index("by_userId", ["userId"])
+      .index("by_imageFileId", ["imageFileId"]),
   },
   {
     schemaValidation: false,
