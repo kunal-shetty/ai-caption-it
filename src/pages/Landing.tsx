@@ -181,7 +181,7 @@ export default function Landing() {
                 </Button>
               </>
             ) : (
-              <Button size="sm" onClick={() => signIn("passwordlessEmail")}>
+              <Button size="sm" onClick={() => signIn("email-otp")}>
                 Sign in
               </Button>
             )}
