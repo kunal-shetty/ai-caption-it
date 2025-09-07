@@ -9,8 +9,10 @@ import { toast } from "sonner";
 import { ImagePlus, Loader2, RefreshCw, Save, Share2, Sparkles } from "lucide-react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Landing() {
+  const { isAuthenticated, signIn, signOut, user } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [fileId, setFileId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -27,6 +29,11 @@ export default function Landing() {
   const hasImage = useMemo(() => !!file || !!previewUrl, [file, previewUrl]);
 
   async function onSelectFile(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!isAuthenticated) {
+      toast("Please sign in to upload images");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
     const f = e.target.files?.[0];
     if (!f) return;
     setFile(f);
@@ -51,6 +58,10 @@ export default function Landing() {
   }
 
   async function handleGenerate() {
+    if (!isAuthenticated) {
+      toast("Please sign in to generate captions");
+      return;
+    }
     try {
       if (!file && !fileId) {
         toast("Please select an image first");
@@ -78,8 +89,8 @@ export default function Landing() {
   }
 
   async function handleGenerateAnother() {
-    if (!fileId) {
-      toast("Upload an image and generate a caption first");
+    if (!isAuthenticated) {
+      toast("Please sign in to generate captions");
       return;
     }
     try {
@@ -99,8 +110,8 @@ export default function Landing() {
   const save = useMutation(api.captions.save);
 
   async function onSave() {
-    if (!fileId || !caption) {
-      toast("Generate a caption first");
+    if (!isAuthenticated) {
+      toast("Please sign in to save to your gallery");
       return;
     }
     try {
@@ -156,7 +167,25 @@ export default function Landing() {
             />
             <h1 className="text-xl font-bold tracking-tight">AI Image Caption Generator</h1>
           </div>
-          <div className="text-sm text-muted-foreground">Modern • Minimal</div>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:block text-sm text-muted-foreground">
+              Modern • Minimal
+            </div>
+            {isAuthenticated ? (
+              <>
+                <div className="text-sm text-muted-foreground max-w-[12rem] truncate">
+                  {user?.name ?? user?.email ?? "Signed in"}
+                </div>
+                <Button variant="outline" size="sm" onClick={() => signOut()}>
+                  Sign out
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" onClick={() => signIn("passwordlessEmail")}>
+                Sign in
+              </Button>
+            )}
+          </div>
         </div>
       </header>
 
