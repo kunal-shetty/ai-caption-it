@@ -2,8 +2,8 @@
 
 import { HfInference } from "@huggingface/inference";
 import { v } from "convex/values";
-import { internal } from "@/convex/_generated/api";
-import { internalAction } from "@/convex/_generated/server";
+import { internal } from "./_generated/api";
+import { internalAction } from "./_generated/server";
 
 // Generate a temporary upload URL to upload the image from the client
 export const generateUploadUrl = internalAction({

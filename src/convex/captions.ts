@@ -1,7 +1,7 @@
 import { v } from "convex/values";
-import { internalMutation, mutation, query } from "@/convex/_generated/server";
-import { getCurrentUser } from "@/convex/users";
-import { Doc } from "@/convex/_generated/dataModel";
+import { internalMutation, mutation, query } from "./_generated/server";
+import { getCurrentUser } from "./users";
+import { Doc } from "./_generated/dataModel";
 
 // Save a generated caption (internal - called by action after generation)
 export const saveCaption = internalMutation({
@@ -22,7 +22,7 @@ export const saveCaption = internalMutation({
 });
 
 // Public mutation to manually save a caption from the client (optional)
-export const saveCaptionManual = mutation({
+export const save = mutation({
   args: {
     imageFileId: v.id("_storage"),
     caption: v.string(),
@@ -50,7 +50,7 @@ export const getFileUrl = query({
 });
 
 // List captions for the current user (or anonymous session)
-export const listMyCaptions = query({
+export const listMine = query({
   args: {},
   handler: async (ctx) => {
     const user = await getCurrentUser(ctx);

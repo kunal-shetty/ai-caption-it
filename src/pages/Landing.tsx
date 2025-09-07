@@ -20,7 +20,7 @@ export default function Landing() {
 
   const generateUploadUrl = useAction(api.captionsActions.generateUploadUrl);
   const generateCaption = useAction(api.captionsActions.generateCaption);
-  const saved = useQuery(api.captions.listMine);
+  const saved = useQuery(api.captions.listMyCaptions);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -96,7 +96,7 @@ export default function Landing() {
 
   /* removed unused handleSave */
 
-  const save = useMutation(api.captions.save);
+  const save = useMutation(api.captions.saveCaptionManual);
 
   async function onSave() {
     if (!fileId || !caption) {
@@ -105,7 +105,7 @@ export default function Landing() {
     }
     try {
       setIsSaving(true);
-      await save({ imageId: fileId, caption });
+      await save({ imageFileId: fileId as any, caption });
       toast("Saved to your gallery");
     } catch (e: any) {
       toast(e?.message ?? "Failed to save");
@@ -266,7 +266,7 @@ export default function Landing() {
           <h2 className="text-lg font-semibold tracking-tight">Your Gallery</h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {saved?.length ? (
-              saved.map((item) => (
+              saved.map((item: any) => (
                 <Card key={item._id} className="border">
                   <CardContent className="p-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
